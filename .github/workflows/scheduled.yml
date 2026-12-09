@@ -1,0 +1,24 @@
+name: Scheduled
+
+# Tests the client against the latest published server images, so that a server change that breaks
+# the client shows up within a week.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cactusdb-rs }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: cactusdb-rs }
+      - run: scripts/test-integration.sh
+        working-directory: cactusdb-rs
+        env: { IMAGE_TAG: latest }

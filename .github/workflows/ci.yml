@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: rustfmt }
+      - run: cargo fmt --all -- --check
+
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: default,                 flags: "" }
+          - { name: tokio,                   flags: "--features tokio" }
+          - { name: no default features,     flags: "--no-default-features" }
+          - { name: tokio without rustls,    flags: "--no-default-features --features tokio" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cactusdb-rs }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: cactusdb-rs }
+      - run: cargo clippy --all-targets ${{ matrix.flags }} -- -D warnings
+        working-directory: cactusdb-rs
+      - run: cargo test ${{ matrix.flags }}
+        working-directory: cactusdb-rs
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cactusdb-rs }
+      - uses: dtolnay/rust-toolchain@1.92.0
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: cactusdb-rs }
+      - run: cargo check --all-targets --features tokio
+        working-directory: cactusdb-rs
+
+  docs:
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: "-D warnings --cfg docsrs"
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cactusdb-rs }
+      - uses: dtolnay/rust-toolchain@nightly   # docs.rs builds with nightly and doc_cfg
+      - run: cargo doc --no-deps --all-features
+        working-directory: cactusdb-rs
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  integration:
+    name: integration (Docker images)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cactusdb-rs }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: cactusdb-rs }
+      # Pin IMAGE_TAG to a released tag for reproducible runs.
+      - run: scripts/test-integration.sh
+        working-directory: cactusdb-rs
+        env: { IMAGE_TAG: latest }

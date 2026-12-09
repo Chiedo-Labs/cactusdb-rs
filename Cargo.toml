@@ -1,0 +1,67 @@
+[package]
+name = "cactusdb"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Rust client for CactusDB, the graph database: Bolt 5.4-5.8, blocking API by default, tokio API behind a feature, TLS with rustls"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Chiedo-Labs/cactusdb-rs"
+homepage = "https://chiedo-labs.github.io/CactusDB"
+documentation = "https://docs.rs/cactusdb"
+readme = "README.md"
+authors = ["The CactusDB contributors"]
+keywords = ["graph", "database", "cypher", "bolt", "client"]
+categories = ["database", "network-programming"]
+exclude = [".github/", "scripts/", "docs/"]
+
+[features]
+# TLS (rustls, AWS-LC provider) for the blocking client, and for the async client when `tokio` is on.
+default = ["rustls"]
+rustls = ["dep:rustls", "dep:rustls-pki-types", "dep:webpki-roots", "dep:aws-lc-rs"]
+# The async client in `cactusdb::aio`. Cargo cannot say "tokio AND rustls", so this always pulls
+# `tokio-rustls`; the async TLS code is compiled only when both features are on.
+tokio = ["dep:tokio", "dep:tokio-rustls", "dep:futures-core"]
+
+[dependencies]
+# Pinned exactly
+cactusdb-protocol = { version = "=0.1.0" }
+rustls = { version = "0.23", optional = true, default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std", "tls12"] }
+rustls-pki-types = { version = "1", optional = true, features = ["std"] }
+webpki-roots = { version = "1", optional = true }
+aws-lc-rs = { version = "1", optional = true }
+tokio = { version = "1", optional = true, features = ["net", "io-util", "time", "sync"] }
+tokio-rustls = { version = "0.26", optional = true, default-features = false, features = ["tls12"] }
+futures-core = { version = "0.3", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+futures-util = { version = "0.3", default-features = false }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+
+[[example]]
+name = "quickstart_async"
+required-features = ["tokio"]
+
+[[example]]
+name = "transaction_async"
+required-features = ["tokio"]
+
+[[example]]
+name = "tls_pinning"
+required-features = ["rustls"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
