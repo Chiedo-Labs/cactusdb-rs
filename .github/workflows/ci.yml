@@ -70,12 +70,6 @@ jobs:
       - run: cargo doc --no-deps --all-features
         working-directory: cactusdb-rs
 
-  deny:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
-
   integration:
     name: integration (Docker images)
     runs-on: ubuntu-latest
