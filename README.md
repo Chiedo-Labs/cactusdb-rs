@@ -2,17 +2,19 @@
 
 The Rust client for [CactusDB](https://github.com/Chiedo-Labs/CactusDB), a graph database written in Rust.
 
+Features:
+
 * Bolt 5.4 to 5.8, against any CactusDB server
 * a **blocking** client by default, and the same API on **tokio** (`cactusdb::aio`) behind a feature
 * TLS with rustls (AWS-LC, post-quantum key exchange preferred), on by default
 * a simple API: client, graph handle, query builder, typed rows
 * a small connection pool, transactions, read-only mode, per-query time limits
 
-> **Version 0.1.0 is a working MVP, not a polished client.**
+> **Note: Version 0.1.0 is a working MVP, not a polished client.**
 
 ## Quick start
 
-Start the **development server**. It is plain text with no password, and is meant for local development:
+Start the **development server**. It requires no password, and is meant for local development:
 
 ```bash
 docker run --rm -p 7687:7687 cactuzdb/cactusdb:dev
@@ -28,9 +30,8 @@ Connect to the server from the client:
 
 ```rust
 use cactusdb::Client;
-cactusdb::Error
 
-fn main() -> Result<(), Error> {
+fn main() -> Result<(), cactusdb::Error> {
     let client = Client::connect("cactus://127.0.0.1:7687")?;
     let graph = client.select_graph("social");
 
@@ -50,10 +51,14 @@ fn main() -> Result<(), Error> {
 
 ### The production server
 
-`docker run --rm -p 7687:7687 cactuzdb/cactusdb` (no tag) is the secure default: TLS is required (a
-generated self-signed certificate), authentication is on, and a random `admin` password is printed
-**once** in the log together with the certificate's SHA-256 fingerprint. A plain `cactus://` string
-cannot connect to it, and says so. Choose how much to trust:
+Start the **production server** using:
+
+```bash
+docker run --rm -p 7687:7687 cactuzdb/cactusdb
+```
+
+The above command (with no tag) is the secure default: TLS is required (a generated self-signed certificate), authentication is on, and a random `admin` password is printed **once** in the log together with the certificate's SHA-256 fingerprint. A plain `cactus://` string
+cannot connect to it. Choose how much to trust:
 
 ```rust
 // Encrypted, the server is not authenticated (fine on localhost, not across a network):
@@ -121,16 +126,11 @@ pinned, and the server expires readers after an hour by default, so do not hold 
 
 One `cactusdb::Error`. `error.is_transient()` is true when the server says a retry may help (a snapshot
 that expired, a full write queue); `is_client_error()` when the request itself is wrong; `code()`
-gives the Neo4j-style status code. There is no retry helper in 0.1: retry loops are yours, and a write
-that failed with an I/O error may or may not have been applied.
+gives the Neo4j-style status code.
 
 ### Pool, timeouts, limits
 
-Defaults: pool of 4 connections (`.pool_size(n)`), 10 s connect timeout, 30 s acquire timeout, no query
-timeout (`.query_timeout(d)` or `.timeout(d)` on a query; the server enforces it), a connection idle for
-more than 30 s is checked with `RESET` when it is next used (`.idle_check(d)`). A query, a transaction
-and an unfinished result each hold one connection, so a program that keeps more open than the pool
-holds waits (and eventually fails with `Error::Timeout(Acquire)`).
+**Defaults**: pool of 4 connections (`.pool_size(n)`), 10 s connection timeout, 30 s acquire timeout, no query timeout (`.query_timeout(d)` or `.timeout(d)` on a query; the server enforces it), a connection idle for more than 30 s is checked with `RESET` when it is next used (`.idle_check(d)`). A query, a transaction and an unfinished result each hold one connection, so a program that keeps more open than the pool holds waits (and eventually fails with `Error::Timeout(Acquire)`).
 
 ## Features
 
@@ -145,10 +145,10 @@ the C toolchain; TLS schemes then fail with an error that names the feature.
 For async only:
 `default-features = false, features = ["tokio"]` (add `"rustls"` for TLS).
 
-Licensed under MIT OR Apache-2.0.
-
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/design.md](docs/design.md). `cargo test` runs offline (unit
 tests and a scripted mock server, including TLS and cancellation); `scripts/test-integration.sh`
 runs the suite against the Docker images.
+
+Licensed under MIT OR Apache-2.0.

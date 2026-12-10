@@ -6,7 +6,7 @@
 //!
 //! # Quick start
 //!
-//! Start the development image (plain text, no password) and connect:
+//! Start the development server (plain text, no password) and connect:
 //!
 //! ```text
 //! docker run --rm -p 7687:7687 cactuzdb/cactusdb:dev
@@ -31,7 +31,7 @@
 //! # Ok::<(), cactusdb::Error>(())
 //! ```
 //!
-//! # The production image
+//! # The production server
 //!
 //! `docker run --rm -p 7687:7687 cactuzdb/cactusdb` requires TLS and a password (the server prints a
 //! random `admin` password once, and the fingerprint of its self-signed certificate). A plain
