@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
+### Changed
+
+- Update project README.
+
 ## [0.1.0] - 2026-12-09
 
 First release of the client library.
@@ -23,5 +29,5 @@ First release of the client library.
 
 ---
 
-[Unreleased]: https://github.com/Chiedo-Labs/cactusdb-rs/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Chiedo-Labs/cactusdb-rs/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Chiedo-Labs/cactusdb-rs/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Chiedo-Labs/cactusdb-rs/releases/tag/v0.1.0...v0.1.1
