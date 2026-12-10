@@ -12,8 +12,7 @@ The Rust client for [CactusDB](https://github.com/Chiedo-Labs/CactusDB), a graph
 
 ## Quick start
 
-Start the **development image**. It is plain text with no password, and is meant for your own
-machine:
+Start the **development server**. It is plain text with no password, and is meant for local development:
 
 ```bash
 docker run --rm -p 7687:7687 cactuzdb/cactusdb:dev
@@ -29,8 +28,9 @@ Connect to the server from the client:
 
 ```rust
 use cactusdb::Client;
+cactusdb::Error
 
-fn main() -> Result<(), cactusdb::Error> {
+fn main() -> Result<(), Error> {
     let client = Client::connect("cactus://127.0.0.1:7687")?;
     let graph = client.select_graph("social");
 
@@ -48,9 +48,7 @@ fn main() -> Result<(), cactusdb::Error> {
 }
 ```
 
-`select_graph("social")` is Bolt's `db` field: a CactusDB server holds many independent graphs.
-
-### The production image
+### The production server
 
 `docker run --rm -p 7687:7687 cactuzdb/cactusdb` (no tag) is the secure default: TLS is required (a
 generated self-signed certificate), authentication is on, and a random `admin` password is printed
@@ -71,7 +69,7 @@ let client = Client::builder()
     .build()?;
 ```
 
-The production image does not create graphs on first use: create one with `client.create_graph("social")?`.
+The production server does not create graphs on first use: create one with `client.create_graph("social")?`.
 
 | Scheme | Connection |
 |---|---|
@@ -134,19 +132,6 @@ more than 30 s is checked with `RESET` when it is next used (`.idle_check(d)`). 
 and an unfinished result each hold one connection, so a program that keeps more open than the pool
 holds waits (and eventually fails with `Error::Timeout(Acquire)`).
 
-## Examples
-
-```bash
-cargo run --example quickstart_blocking
-cargo run --example social_graph
-cargo run --features tokio --example quickstart_async
-cargo run --features tokio --example transaction_async
-CACTUSDB_PASSWORD=... CACTUSDB_FINGERPRINT=... cargo run --example tls_pinning   # production image
-```
-
-`CACTUSDB_URI`, `CACTUSDB_USER` and `CACTUSDB_PASSWORD` redirect the first four examples to another
-server.
-
 ## Features
 
 | Feature | Default | Enables |
@@ -154,11 +139,13 @@ server.
 | `rustls` | yes | TLS (rustls with AWS-LC; **building it needs a C compiler**) |
 | `tokio` | no | the async client, `cactusdb::aio` |
 
-Only talking to the `:dev` image? `cactusdb = { version = "0.1", default-features = false }` avoids
-the C toolchain; TLS schemes then fail with an error that names the feature. Async only:
+If you are only talking to the `:dev` server, `cactusdb = { version = "0.1", default-features = false }` avoids
+the C toolchain; TLS schemes then fail with an error that names the feature.
+
+For async only:
 `default-features = false, features = ["tokio"]` (add `"rustls"` for TLS).
 
-MSRV 1.92. `#![forbid(unsafe_code)]`. Licensed under MIT OR Apache-2.0.
+Licensed under MIT OR Apache-2.0.
 
 ## Development
 
