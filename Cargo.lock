@@ -110,9 +110,9 @@ dependencies = [
 
 [[package]]
 name = "cactusdb-protocol"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a93a03d7bcb13e717ff5566aea25441d37ff08b29de416fcfccb1796c8c2ddc5"
+checksum = "a361a2e6a507f46e5f7bf466d0fe497297361908598bffa40715028822c71b1c"
 
 [[package]]
 name = "cc"
